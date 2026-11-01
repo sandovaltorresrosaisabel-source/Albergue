@@ -30,14 +30,19 @@
                             <a class="nav-link" asp-area="" asp-controller="Home" asp-action="Index">Inicio</a>
                         </li>
                         <li class="nav-item">
-                            <a class="nav-link" asp-area="" asp-controller="Home" asp-action="Index">Animales</a>
+                            <a class="nav-link" asp-area="" asp-controller="Animales" asp-action="Index">Animales</a>
                         </li>
                         <li class="nav-item">
-                            <a class="nav-link" href="#">Cómo adoptar</a>
+                            <a class="nav-link" asp-controller="Paginas" asp-action="ComoAdoptar">Cómo adoptar</a>
                         </li>
                         <li class="nav-item">
-                            <a class="nav-link" href="#">Contacto</a>
+                            <a class="nav-link" asp-controller="Paginas" asp-action="Contacto">Contacto</a>
                         </li>
+                        @if (Context.Session.GetString("rol") == "Admin")
+                        {
+                            <li class="nav-item"><a class="nav-link" asp-controller="Admin" asp-action="Solicitudes">Solicitudes</a></li>
+                            <li class="nav-item"><a class="nav-link" asp-controller="Admin" asp-action="Animales">Admin animales</a></li>
+                        }
                     </ul>
                 </div>
             </div>

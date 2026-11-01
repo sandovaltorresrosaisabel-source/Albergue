@@ -1,8 +1,10 @@
 ﻿@{
-    ViewData["Title"] = "Home Page";
+    ViewData["Title"] = "Inicio";
 }
 
-<div class="text-center">
-    <h1 class="display-4">Welcome</h1>
-    <p>Learn about <a href="https://learn.microsoft.com/aspnet/core">building Web apps with ASP.NET Core</a>.</p>
-</div>
+<section class="text-center py-5">
+    <h1 class="display-4 mb-3">Una segunda oportunidad para vivir</h1>
+    <p class="lead mb-4">En Renacer rescatamos, cuidamos y buscamos un hogar lleno de amor para cada animal.</p>
+    <a class="btn btn-primary btn-lg" asp-controller="Animales" asp-action="Index">Ver animales</a>
+    <a class="btn btn-outline-secondary btn-lg" asp-controller="Paginas" asp-action="ComoAdoptar">Cómo adoptar</a>
+</section>

@@ -35,6 +35,26 @@ public class AccountController : Controller
         return RedirectToAction("Index", "Animales");
     }
 
+    [HttpGet]
+    public IActionResult Registro() => View();
+
+    [HttpPost]
+    public async Task<IActionResult> Registro(string nombre, string email, string password)
+    {
+        var client = _factory.CreateClient("api");
+        var body = new StringContent(
+            JsonSerializer.Serialize(new { nombre, email, password }), Encoding.UTF8, "application/json");
+
+        var resp = await client.PostAsync("api/Auth/registro", body);
+        if (!resp.IsSuccessStatusCode)
+        {
+            ViewBag.Error = await resp.Content.ReadAsStringAsync();
+            return View();
+        }
+        TempData["Ok"] = "Cuenta creada. Ya puedes iniciar sesión.";
+        return RedirectToAction("Login");
+    }
+
     public IActionResult Logout()
     {
         HttpContext.Session.Clear();

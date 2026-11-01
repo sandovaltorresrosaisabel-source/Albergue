@@ -1,0 +1,47 @@
+﻿@using System.Text.Json
+@model List<JsonElement>
+@functions {
+    string T(JsonElement e, string k) => e.TryGetProperty(k, out var v) ? v.ToString() : "";
+}
+
+<h2>Solicitudes de adopción</h2>
+@if (TempData["Ok"] != null)
+{
+     <div class="alert alert-success">@TempData["Ok"]</div>
+}
+@if (TempData["Error"] != null)
+{
+     <div class="alert alert-danger">@TempData["Error"]</div>
+}
+@if (ViewBag.Error != null)
+{
+     <div class="alert alert-danger">@ViewBag.Error</div>
+}
+
+<table class="table table-striped align-middle">
+    <thead><tr><th>N.°</th><th>Animal</th><th>Solicitante</th><th>Fecha</th><th>Estado</th><th></th></tr></thead>
+    <tbody>
+        @foreach (var s in Model)
+        {
+            var id = T(s, "idSolicitud");
+            var estado = T(s, "estado");
+            <tr>
+                <td>@id</td>
+                <td>@T(s, "animal")</td>
+                <td>@T(s, "solicitante")</td>
+                <td>@T(s, "fechaSolicitud")</td>
+                <td>@estado</td>
+                <td>
+                    @if (estado == "Enviada")
+                    {
+                        <form method="post" class="d-inline">
+                            <input type="hidden" name="id" value="@id" />
+                            <button type="submit" asp-action="Aprobar" class="btn btn-sm btn-success">Aprobar</button>
+                            <button type="submit" asp-action="Rechazar" class="btn btn-sm btn-danger">Rechazar</button>
+                        </form>
+                    }
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>

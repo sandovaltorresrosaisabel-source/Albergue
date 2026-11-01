@@ -1,66 +1,100 @@
-﻿@model List<Albergue.Web.Models.AnimalVm>
+﻿@model List<Albergue.Web.Models.AnimalCardVm>
 @{
     ViewData["Title"] = "Animales";
-    var haySesion = Context.Session.GetString("nombre") != null;
+    var nombreUsuario = Context.Session.GetString("nombre");
+    var rol = Context.Session.GetString("rol");
 }
+
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+    <h2 class="mb-0">Animales del albergue</h2>
+    <div class="d-flex align-items-center gap-2">
+        @if (!string.IsNullOrEmpty(nombreUsuario))
+        {
+            <span>Hola, @nombreUsuario (@rol)</span>
+            <a class="btn btn-outline-secondary btn-sm" asp-controller="Solicitudes" asp-action="Mias">Mis solicitudes</a>
+            <a class="btn btn-outline-secondary btn-sm" asp-controller="Account" asp-action="Logout">Salir</a>
+        }
+        else
+        {
+            <a class="btn btn-outline-secondary btn-sm" asp-controller="Account" asp-action="Login">Entrar</a>
+            <a class="btn btn-primary btn-sm" asp-controller="Account" asp-action="Registro">Crear cuenta</a>
+        }
+    </div>
+</div>
 
 @if (TempData["Ok"] != null)
 {
-    <div class="alert alert-success">@TempData["Ok"]</div>
+     <div class="alert alert-success">@TempData["Ok"]</div>
 }
 @if (TempData["Error"] != null)
 {
-    <div class="alert alert-danger">@TempData["Error"]</div>
+     <div class="alert alert-danger">@TempData["Error"]</div>
 }
 
-<div class="d-flex justify-content-between align-items-center mb-3">
-    <h2>Animales del albergue</h2>
-    @if (haySesion)
-    {
-        <span>
-            Hola, @Context.Session.GetString("nombre") (@Context.Session.GetString("rol"))
-            <a class="btn btn-sm btn-outline-secondary ms-2" asp-controller="Solicitudes" asp-action="Mias">Mis solicitudes</a>
-            <a class="btn btn-sm btn-outline-secondary ms-1" asp-controller="Account" asp-action="Logout">Salir</a>
-        </span>
-    }
-    else
-    {
-        <a class="btn btn-primary" asp-controller="Account" asp-action="Login">Iniciar sesión</a>
-    }
-</div>
+<form method="get" class="row g-2 mb-4">
+    <div class="col-md-4">
+        <input class="form-control" name="q" value="@ViewBag.Q" placeholder="Buscar por nombre" />
+    </div>
+    <div class="col-md-3">
+        <select class="form-select" name="especie">
+            <option value="">Todas las especies</option>
+            <option value="Perro" selected="@(ViewBag.Especie == "Perro")">Perro</option>
+            <option value="Gato" selected="@(ViewBag.Especie == "Gato")">Gato</option>
+            <option value="Otro" selected="@(ViewBag.Especie == "Otro")">Otro</option>
+        </select>
+    </div>
+    <div class="col-md-3">
+        <select class="form-select" name="estado">
+            <option value="">Todos los estados</option>
+            <option value="Disponible" selected="@(ViewBag.Estado == "Disponible")">Disponible</option>
+            <option value="Adoptado" selected="@(ViewBag.Estado == "Adoptado")">Adoptado</option>
+        </select>
+    </div>
+    <div class="col-md-2 d-grid">
+        <button class="btn btn-primary">Filtrar</button>
+    </div>
+</form>
 
-<div class="table-responsive">
-    <table class="table table-striped align-middle">
-        <thead>
-            <tr><th>Nombre</th><th>Especie</th><th>Edad</th><th>Estado</th><th>Ingreso</th><th></th></tr>
-        </thead>
-        <tbody>
-            @foreach (var a in Model)
-            {
-                <tr>
-                    <td>@a.Nombre</td>
-                    <td>@a.Especie</td>
-                    <td>@a.Edad</td>
-                    <td><span class="badge @(a.Estado == "Disponible" ? "bg-success" : "bg-secondary")">@a.Estado</span></td>
-                    <td>@a.FechaIngreso</td>
-                    <td class="text-end">
-                        @if (a.Estado == "Disponible")
-                        {
-                            if (haySesion)
-                            {
-                                <form method="post" asp-controller="Solicitudes" asp-action="Crear" class="d-inline">
-                                    <input type="hidden" name="animalId" value="@a.IdAnimal" />
-                                    <button type="submit" class="btn btn-sm btn-primary">Quiero adoptar</button>
-                                </form>
-                            }
-                            else
-                            {
-                                <a class="btn btn-sm btn-outline-secondary" asp-controller="Account" asp-action="Login">Inicia sesión para adoptar</a>
-                            }
-                        }
-                    </td>
-                </tr>
-            }
-        </tbody>
-    </table>
-</div>
+@if (!Model.Any())
+{
+    <p class="texto-intro">No se encontraron animales con esos filtros.</p>
+}
+else
+{
+    <div class="row g-4">
+        @foreach (var a in Model)
+        {
+            var emoji = a.Especie == "Perro" ? "🐶" : a.Especie == "Gato" ? "🐱" : "🐾";
+            <div class="col-sm-6 col-lg-4">
+                <div class="card h-100 shadow-sm" style="border-radius:16px;overflow:hidden">
+                    @if (!string.IsNullOrEmpty(a.FotoUrl))
+                    {
+                        <img src="@a.FotoUrl" alt="@a.Nombre" style="height:220px;object-fit:cover" />
+                    }
+                    else
+                    {
+                        <div class="d-flex align-items-center justify-content-center"
+                             style="height:220px;font-size:5rem;background:#EDE5DA">
+                            @emoji
+                        </div>
+                    }
+                    <div class="card-body">
+                        <h5 class="card-title">@a.Nombre</h5>
+                        <p class="mb-2">@a.Especie · @(a.Edad?.ToString() ?? "?") años</p>
+                        <span class="badge @(a.Estado == "Disponible" ? "bg-success" : "bg-secondary")">@a.Estado</span>
+                        <small class="d-block text-muted mt-2">Ingreso: @a.FechaIngreso.ToString("yyyy-MM-dd")</small>
+                    </div>
+                    @if (a.Estado == "Disponible")
+                    {
+                        <div class="card-footer bg-transparent border-0 pb-3">
+                            <form method="post" asp-controller="Solicitudes" asp-action="Crear">
+                                <input type="hidden" name="idAnimal" value="@a.IdAnimal" />
+                                <button class="btn btn-primary w-100">Quiero adoptar</button>
+                            </form>
+                        </div>
+                    }
+                </div>
+            </div>
+        }
+    </div>
+}

@@ -16,6 +16,8 @@ public partial class Animal
     public string Estado { get; set; } = null!;
 
     public DateOnly FechaIngreso { get; set; }
+    public string? FotoUrl { get; set; }
 
     public virtual ICollection<SolicitudAdopcion> SolicitudAdopcions { get; set; } = new List<SolicitudAdopcion>();
+
 }

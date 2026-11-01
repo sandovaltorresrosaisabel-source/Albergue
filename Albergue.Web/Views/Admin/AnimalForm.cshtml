@@ -1,0 +1,63 @@
+﻿@model Albergue.Web.Models.AnimalFormVm
+
+<h2>@(Model.IdAnimal == 0 ? "Nuevo animal" : "Editar animal")</h2>
+
+@if (ViewBag.Error != null)
+{
+     <div class="alert alert-danger">@ViewBag.Error</div>
+}
+<div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+<form method="post" asp-action="GuardarAnimal" enctype="multipart/form-data" style="max-width:480px">
+    <input type="hidden" asp-for="IdAnimal" />
+    <input type="hidden" asp-for="FotoUrl" />
+
+    <div class="mb-3">
+        <label class="form-label" asp-for="Nombre">Nombre</label>
+        <input class="form-control" asp-for="Nombre" />
+        <span class="text-danger" asp-validation-for="Nombre"></span>
+    </div>
+
+    <div class="mb-3">
+        <label class="form-label" asp-for="Especie">Especie</label>
+        <select class="form-select" asp-for="Especie">
+            <option value="">-- Elige --</option>
+            <option value="Perro">Perro</option>
+            <option value="Gato">Gato</option>
+            <option value="Otro">Otro</option>
+        </select>
+        <span class="text-danger" asp-validation-for="Especie"></span>
+    </div>
+
+    <div class="mb-3">
+        <label class="form-label" asp-for="Edad">Edad (años)</label>
+        <input class="form-control" type="number" min="0" max="40" asp-for="Edad" />
+        <span class="text-danger" asp-validation-for="Edad"></span>
+    </div>
+
+    <div class="mb-3">
+        <label class="form-label" asp-for="Estado">Estado</label>
+        <select class="form-select" asp-for="Estado">
+            <option value="Disponible">Disponible</option>
+            <option value="Adoptado">Adoptado</option>
+        </select>
+    </div>
+
+    <div class="mb-3">
+        <label class="form-label">Fecha de ingreso</label>
+        <input class="form-control" type="date" name="FechaIngreso"
+               value="@Model.FechaIngreso.ToString("yyyy-MM-dd")" />
+    </div>
+
+    <div class="mb-3">
+        <label class="form-label">Foto (JPG, PNG o WEBP, máx. 3 MB)</label>
+        @if (!string.IsNullOrEmpty(Model.FotoUrl))
+        {
+            <div class="mb-2"><img src="@Model.FotoUrl" alt="Foto actual" style="max-width:200px;border-radius:12px" /></div>
+        }
+        <input class="form-control" type="file" name="foto" accept=".jpg,.jpeg,.png,.webp" />
+    </div>
+
+    <button class="btn btn-primary">Guardar</button>
+    <a class="btn btn-outline-secondary" asp-action="Animales">Cancelar</a>
+</form>

@@ -1,0 +1,43 @@
+﻿@using System.Text.Json
+@model List<JsonElement>
+@functions {
+    string T(JsonElement e, string k) => e.TryGetProperty(k, out var v) ? v.ToString() : "";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h2 class="mb-0">Administrar animales</h2>
+    <a class="btn btn-primary" asp-action="CrearAnimal">Nuevo animal</a>
+</div>
+
+@if (TempData["Ok"] != null)
+{
+     <div class="alert alert-success">@TempData["Ok"]</div>
+}
+@if (TempData["Error"] != null)
+{
+     <div class="alert alert-danger">@TempData["Error"]</div>
+}
+
+<table class="table table-striped align-middle">
+    <thead><tr><th>Id</th><th>Nombre</th><th>Especie</th><th>Edad</th><th>Estado</th><th></th></tr></thead>
+    <tbody>
+        @foreach (var a in Model)
+        {
+            <tr>
+                <td>@T(a, "idAnimal")</td>
+                <td>@T(a, "nombre")</td>
+                <td>@T(a, "especie")</td>
+                <td>@T(a, "edad")</td>
+                <td>@T(a, "estado")</td>
+                <td class="text-end">
+                    <a class="btn btn-sm btn-outline-secondary" asp-action="EditarAnimal" asp-route-id="@T(a, "idAnimal")">Editar</a>
+                    <form method="post" asp-action="EliminarAnimal" class="d-inline"
+                          onsubmit="return confirm('¿Eliminar este animal?');">
+                        <input type="hidden" name="id" value="@T(a, "idAnimal")" />
+                        <button class="btn btn-sm btn-outline-danger">Eliminar</button>
+                    </form>
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>
